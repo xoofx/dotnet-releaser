@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
+using DotNetReleaser.Configuration;
 using DotNetReleaser.Helpers;
 using DotNetReleaser.Runners;
 
@@ -192,6 +194,18 @@ public partial class ReleaserApp
         }
     }
 
+    internal static List<string> GetNuGetPushArguments(string fileName, NuGetPublisher nuget)
+    {
+        return
+        [
+            "push",
+            fileName,
+            "-s", nuget.Source,
+            "--skip-duplicate",
+            "--timeout", nuget.Timeout.ToString(CultureInfo.InvariantCulture)
+        ];
+    }
+
     private async Task PublishNuGet(List<string> nugetPackages, NuGetApiKeyProvider nugetApiKeyProvider)
     {
         if (!_config.NuGet.Publish) return;
@@ -215,15 +229,9 @@ public partial class ReleaserApp
             {
                 var program = new DotNetRunner("nuget")
                 {
-                    Arguments =
-                    {
-                        "push",
-                        fileName,
-                        $"-s", _config.NuGet.Source,
-                        "--skip-duplicate"
-                    },
                     WorkingDirectory = _config.ArtifactsFolder
                 };
+                program.Arguments.AddRange(GetNuGetPushArguments(fileName, _config.NuGet));
                 program.EnvironmentVariables["NUGET_API_KEY"] = nugetSecretKey;
                 program.EnvironmentVariables["NUGET_SYMBOL_API_KEY"] = nugetSecretKey;
                 var result = await program.Run();

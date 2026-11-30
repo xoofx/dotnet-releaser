@@ -122,6 +122,7 @@ trusted_publishing = true
 user = "nuget-user"
 trusted_publishing_token_service_url = "https://nuget.example.test/api/v2/token"
 trusted_publishing_audience = "https://nuget.example.test"
+timeout = 1200
 
 [brew]
 publish = false
@@ -262,6 +263,7 @@ kinds = ["tar", "deb", "rpm"]
             Assert.That(configuration.NuGet.User, Is.EqualTo("nuget-user"));
             Assert.That(configuration.NuGet.TrustedPublishingTokenServiceUrl, Is.EqualTo("https://nuget.example.test/api/v2/token"));
             Assert.That(configuration.NuGet.TrustedPublishingAudience, Is.EqualTo("https://nuget.example.test"));
+            Assert.That(configuration.NuGet.Timeout, Is.EqualTo(1200));
 
             Assert.That(configuration.Brew.Publish, Is.False);
             Assert.That(configuration.Brew.Home, Is.EqualTo("homebrew-tools"));

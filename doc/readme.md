@@ -632,6 +632,7 @@ Allow to publish to a NuGet registry. By default it is on and publishing to the 
 | `publish`                               | `bool`   | Allow to disable publishing to NuGet.
 | `source`                                | `string` | Allow to override the default publish NuGet registry (`https://api.nuget.org/v3/index.json`) when publishing to NuGet.
 | `publish_draft`                         | `bool`   | Allow to publish NuGet draft packages with `dotnet-releaser run`. Default is `false`. When this option is `true`, even if there is no release tag on the current commit, the NuGet package will still be pushed if the current branch is listed in the main branches in `github.branches`. This option is useful when you want to push draft/pre-release NuGet packages per commit.
+| `timeout`                               | `int`    | Timeout in seconds of the push of one package (`dotnet nuget push --timeout`). Default is `900`. Increase it for large packages or a slow registry.
 | `trusted_publishing`                    | `bool`   | Use GitHub OIDC trusted publishing to exchange a short-lived NuGet API key when `--nuget-token` is not supplied. Requires GitHub Actions `id-token: write` permission (`contents: read` is enough for NuGet-only publishing). Default is `false`.
 | `user`                                  | `string` | NuGet username used for trusted publishing. This must be the user that created the NuGet trusted publishing policy.
 | `trusted_publishing_token_service_url`  | `string` | Token exchange endpoint. Default is `https://www.nuget.org/api/v2/token`.
@@ -645,6 +646,7 @@ trusted_publishing = true
 user = "your-nuget-user"
 # source = "https://api.nuget.org/v3/index.json"
 # publish = false
+# timeout = 900
 ```
 
 When trusted publishing is enabled, `dotnet-releaser` exchanges the GitHub OIDC token for a short-lived NuGet API key only when it needs to publish to NuGet. The key is valid for about one hour, so it is renewed automatically (every 20 minutes) while packages are being pushed, however long the build, tests or publication take. The key is passed to `dotnet nuget push` through environment variables, not as a command-line argument. Passing `--nuget-token` remains supported and takes precedence over trusted publishing.

@@ -19,6 +19,11 @@ public class NuGetPublisher : ConfigurationBase
 
     public string TrustedPublishingAudience { get; set; } = "https://www.nuget.org";
 
+    /// <summary>
+    /// Gets or sets the timeout in seconds of the push of one package.
+    /// </summary>
+    public int Timeout { get; set; } = 900;
+
     public override string ToString()
     {
         return $"{base.ToString()}, {nameof(Source)}: {Source}, {nameof(TrustedPublishing)}: {TrustedPublishing}";
