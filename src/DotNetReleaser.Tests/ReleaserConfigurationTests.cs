@@ -321,6 +321,27 @@ kinds = ["tar", "deb", "rpm"]
         });
     }
 
+    [TestCase(true, true, true)]
+    [TestCase(true, false, true)]
+    [TestCase(false, true, true)]
+    [TestCase(true, true, false)]
+    public void GetBuildProperties_MakesTestProjectsTestProjectsForRestore(bool testEnable, bool coverageEnable, bool isTestProject)
+    {
+        var config = new ReleaserConfiguration();
+        config.Test.Enable = testEnable;
+        config.Coverage.Enable = coverageEnable;
+
+        var properties = ReleaserApp.GetBuildProperties(config, isTestProject, out _);
+
+        // IsTestProject makes dotnet-releaser.targets add GitHubActionsTestLogger, which `dotnet test --logger GitHubActions` needs, also without coverage.
+        var tested = testEnable && isTestProject;
+        Assert.Multiple(() =>
+        {
+            Assert.That(properties.GetValueOrDefault("IsTestProject"), Is.EqualTo(tested ? "true" : null));
+            Assert.That(properties.GetValueOrDefault("DotNetReleaserCoverage"), Is.EqualTo(tested && coverageEnable ? "true" : null));
+        });
+    }
+
     [Test]
     public void GetTestRunDisplayName_UsesConfiguredNameOrRunNumber()
     {

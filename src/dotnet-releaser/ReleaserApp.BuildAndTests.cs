@@ -19,8 +19,6 @@ public partial class ReleaserApp
 
     private async Task<bool> BuildAndTest(IDevHosting? devHosting, BuildInformation buildInfo)
     {
-        var coverage = _config.Coverage.Enable && _config.Test.Enable;
-
         // Build
         _logger.LogStartGroup("Building");
         foreach (var projectPackageInfoCollection in buildInfo.ProjectPackageInfoCollections)
@@ -32,7 +30,8 @@ public partial class ReleaserApp
                     return false;
                 }
 
-                if (coverage || (_config.Test.Enable && _config.Test.Runs.Count > 0))
+                // The solution build does not pass the test properties (see GetBuildProperties) to the test projects
+                if (_config.Test.Enable)
                 {
                     foreach (var projectPackageInfo in
                              projectPackageInfoCollection.Packages.Where(x => x.IsTestProject))
@@ -163,20 +162,35 @@ public partial class ReleaserApp
         return totalLineRate;
     }
 
-    private async Task<bool> Build(string projectFile, bool isTestProject)
+    internal static Dictionary<string, object> GetBuildProperties(ReleaserConfiguration config, bool isTestProject, out string context)
     {
         var properties = new Dictionary<string, object>();
+        context = string.Empty;
+        if (!config.Test.Enable || !isTestProject)
+        {
+            return properties;
+        }
 
-        var context = string.Empty;
-        if (_config.Coverage.Enable && _config.Test.Enable && isTestProject)
+        // dotnet-releaser.targets adds GitHubActionsTestLogger (passed to `dotnet test --logger`) and the coverage package
+        // only to test projects. The restore does not import the props of packages, so a project that gets IsTestProject
+        // from Microsoft.NET.Test.Sdk is not a test project there unless the property is passed.
+        properties["IsTestProject"] = "true";
+        context = " tests";
+        if (config.Coverage.Enable)
         {
             properties["DotNetReleaserCoverage"] = "true";
-            properties["DotNetReleaserCoveragePackage"] = _config.Coverage.Package;
-            properties["DotNetReleaserCoverageVersion"] = _config.Coverage.Version;
-            properties["IsTestProject"] = "true";
+            properties["DotNetReleaserCoveragePackage"] = config.Coverage.Package;
+            properties["DotNetReleaserCoverageVersion"] = config.Coverage.Version;
             context = " tests with coverage";
         }
-        
+
+        return properties;
+    }
+
+    private async Task<bool> Build(string projectFile, bool isTestProject)
+    {
+        var properties = GetBuildProperties(_config, isTestProject, out var context);
+
         Info($"Restoring{context} `{projectFile}`");
         var results = await RunMSBuild(projectFile, "Restore", properties);
         if (results is null) return false;
