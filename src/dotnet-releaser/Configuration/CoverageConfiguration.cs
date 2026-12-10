@@ -15,7 +15,9 @@ public class CoverageConfiguration
         BadgeUploadToGist = false;
         BadgeGistId = "https://gist.github.com";
         Package = "coverlet.collector";
-        Version = "10.0.*";
+        // 10.1.1 is the first version whose instrumentation of .NET 11 runtime-async methods is valid IL
+        // (coverlet#2058): 10.0.x and 10.1.0 make the JIT throw InvalidProgramException.
+        Version = "10.1.*";
         SingleHit = false;
         SourceLink = true;
         IncludeTestAssembly = true;

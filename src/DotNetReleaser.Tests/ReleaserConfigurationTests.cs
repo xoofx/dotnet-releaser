@@ -332,6 +332,19 @@ kinds = ["tar", "deb", "rpm"]
         Assert.That(ReleaserApp.GetTestRunDisplayName(run, 2), Is.EqualTo("Custom run #3"));
     }
 
+    [Test]
+    public void CoverageConfiguration_DefaultsToACoverletThatInstrumentsRuntimeAsync()
+    {
+        // coverlet.collector 10.0.x and 10.1.0 instrument .NET 11 runtime-async methods into invalid IL (coverlet#2058).
+        var coverage = new CoverageConfiguration();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(coverage.Package, Is.EqualTo("coverlet.collector"));
+            Assert.That(coverage.Version, Is.EqualTo("10.1.*"));
+        });
+    }
+
     [TestCaseSource(nameof(GetDocumentationTomlSnippets))]
     public async Task From_DeserializesEveryDocumentationTomlExample(string sourceName, string snippet)
     {
